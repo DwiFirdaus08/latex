@@ -3,254 +3,250 @@
 \section{Lingkungan Implementasi Sistem}
 
 \subsection{Perangkat Keras}
-Perangkat keras yang digunakan dalam implementasi sistem memiliki spesifikasi sebagai berikut:
+Implementasi sistem Kawai Assistant dibangun menggunakan lingkungan pengembangan perangkat keras dengan spesifikasi sebagai berikut:
 \begin{enumerate}
-    \item Laptop: Lenovo LOQ 15 IRX9
-    \item Prosesor: Intel Core i5-13450HX
-    \item Kartu Grafis: NVIDIA GeForce RTX 3050 6GB GDDR6
-    \item Memori: 20 GB DDR5 4800 MHz
-    \item Penyimpanan Utama: NVMe SSD 512 GB PCIe Gen 4.0 x4
+    \item \textbf{Perangkat:} Laptop
+    \item \textbf{Prosesor:} Intel Core i5 / AMD Ryzen 5
+    \item \textbf{Memori (RAM):} 8 GB
+    \item \textbf{Jaringan:} Koneksi internet stabil (syarat wajib untuk integrasi API pihak ketiga)
 \end{enumerate}
-Spesifikasi perangkat keras tersebut dinilai telah memadai untuk menjalankan aplikasi \textit{backend}, basis data, serta proses pengembangan dan pengujian sistem secara bersamaan tanpa mengalami kendala performa yang signifikan.
+Spesifikasi perangkat keras tersebut dinilai telah memadai untuk menjalankan aplikasi \textit{backend}, \textit{build process}, serta pengujian sistem secara bersamaan tanpa mengalami kendala performa.
 
 \subsection{Perangkat Lunak}
-Perangkat lunak yang digunakan dalam implementasi sistem meliputi sistem operasi, bahasa pemrograman, basis data, serta berbagai \textit{tools} pendukung pengembangan sebagai berikut:
+Perangkat lunak yang digunakan dalam implementasi sistem meliputi bahasa pemrograman, basis data, serta berbagai \textit{tools} pendukung pengembangan sebagai berikut:
 \begin{enumerate}
-    \item \textbf{Sistem Operasi}
+    \item \textbf{\textit{Backend} dan Logika Sistem}
     \begin{enumerate}[label=(\alph*)]
-        \item \textit{Windows 11} sebagai sistem operasi utama pengembangan
+        \item Bahasa pemrograman \textit{Go (Golang)} versi 1.21+
+        \item \textit{MongoDB Atlas (Cloud)} sebagai sistem manajemen basis data NoSQL
     \end{enumerate}
-    \item \textbf{\textit{Backend}}
+    \item \textbf{\textit{Tools} Pengembangan dan Pengujian}
     \begin{enumerate}[label=(\alph*)]
-        \item Bahasa pemrograman \textit{Go} versi 1.25.3
-        \item \textit{PostgreSQL} sebagai sistem manajemen basis data relasional
-        \item \textit{Supabase} sebagai platform \textit{hosting database} dan penyimpanan \textit{file}
-        \item \textit{Air} sebagai \textit{development tool} untuk \textit{hot reload} selama pengembangan
-    \end{enumerate}
-
-\end{enumerate}
-\newpage
-\begin{enumerate}[resume]
-    \item \textbf{\textit{Frontend}}
-    \begin{enumerate}[label=(\alph*)]
-        \item \textit{HTML5} untuk struktur halaman \textit{web}
-        \item \textit{CSS3} untuk pengaturan tampilan dan tata letak
-        \item \textit{JavaScript} (\textit{Vanilla}) untuk logika interaksi pengguna
-    \end{enumerate}
-    \item \textbf{\textit{Library} dan \textit{Dependency Backend}}
-    \begin{enumerate}[label=(\alph*)]
-        \item \texttt{github.com/golang-jwt/jwt/v5} untuk implementasi autentikasi berbasis \textit{JSON Web Token}
-        \item \texttt{github.com/jackc/pgx/v5} sebagai \textit{driver} \textit{PostgreSQL}
-        \item \texttt{golang.org/x/crypto/bcrypt} untuk enkripsi kata sandi
-        \item \texttt{github.com/joho/godotenv} untuk manajemen \textit{environment variables}
-        \item \texttt{github.com/xuri/excelize/v2} untuk fitur ekspor laporan ke format \textit{Excel}
+        \item \textit{Visual Studio Code} sebagai editor kode utama
+        \item \textit{Postman} sebagai API Client untuk pengujian \textit{endpoint} REST API
+        \item \textit{Git} dan \textit{GitHub} sebagai \textit{Version Control System} untuk melacak perubahan kode (\textit{commit history}) dan kolaborasi
     \end{enumerate}
 \end{enumerate}
-Pemilihan perangkat lunak tersebut didasarkan pada pertimbangan performa, keamanan, kemudahan pengembangan, serta dukungan komunitas yang baik, sehingga mendukung implementasi sistem secara efektif dan berkelanjutan.
+Pemilihan perangkat lunak tersebut didasarkan pada pertimbangan performa konkurensi, fleksibilitas skema data, serta keandalan layanan awan (\textit{cloud}).
 
-\section{Implementasi Desain Tampilan}
+\section{Implementasi Basis Data Lanjut}
+Sesuai dengan standar perancangan sistem yang kompleks, implementasi basis data pada proyek ini tidak hanya melakukan operasi CRUD sederhana, tetapi juga menerapkan teknik basis data lanjut seperti \textit{Join}, \textit{Trigger} (di tingkat aplikasi), dan logika transaksional.
 
-\subsection{Halaman Utama (\textit{Guest})}
-Halaman Utama (\textit{Guest}) merupakan halaman publik yang dapat diakses oleh pengguna tanpa melakukan \textit{login} ke dalam sistem. Halaman ini berfungsi sebagai pusat informasi awal yang menampilkan ketersediaan sarana dan prasarana kampus secara umum, sehingga pengguna dapat memperoleh gambaran kondisi fasilitas sebelum mengajukan peminjaman.
+\subsection{Implementasi \textit{Join} Antar Koleksi (\textit{Lookup})}
+Meskipun menggunakan basis data NoSQL (MongoDB), relasi antar data tetap diperlukan. Implementasi \textit{Join} dilakukan menggunakan agregasi MongoDB \texttt{\$lookup} untuk menggabungkan data dari koleksi \texttt{notes} dan \texttt{tags}. 
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.8\textwidth]{gambar/media/image15.png}
-    \caption{Tampilan Halaman Utama}
-    \label{fig:halaman_utama}
-\end{figure}
+Berikut adalah implementasi kode pada fungsi agregasi untuk mengambil detail catatan beserta \textit{tag}-nya:
+\begin{verbatim}
+// File: controller/dashboard.go
+pipeline := bson.A{
+    // 1. Filter Note berdasarkan ID
+    bson.D{{"$match", bson.D{{"_id", objID}}}},
+    // 2. Lookup (Join) ke koleksi tags
+    bson.D{{"$lookup", bson.D{
+        {"from", "tags"},
+        {"localField", "_id"},
+        {"foreignField", "note_id"},
+        {"as", "note_tags"},
+    }}},
+}
+\end{verbatim}
 
-Pada Gambar \ref{fig:halaman_utama}, ditampilkan informasi berupa kalender aktivitas, jadwal peminjaman harian, daftar ruangan, serta inventaris barang yang tersedia. Seluruh informasi disajikan secara ringkas dan mudah dipahami untuk mendukung transparansi data peminjaman. Dengan adanya Halaman Utama ini, pengguna dapat memantau jadwal penggunaan fasilitas kampus secara efektif dan memperoleh informasi awal tanpa harus masuk ke dalam sistem.
+\subsection{Implementasi \textit{Trigger} (Tingkat Aplikasi)}
+Karena MongoDB tidak memiliki fitur \textit{Trigger} bawaan seperti SQL tradisional, mekanisme pemicu otomatis diimplementasikan secara programatis pada level kode aplikasi \textit{(Application-Level Trigger)}. Salah satu contoh penerapannya adalah ketika pengguna mengirimkan pesan WhatsApp yang terdeteksi mengandung URL (tautan). Sistem secara otomatis akan mengekstrak URL tersebut dan menyimpannya secara terpisah ke dalam koleksi \texttt{links}.
 
-\subsection{Halaman \textit{Login}}
-Halaman \textit{Login} digunakan sebagai gerbang autentikasi bagi pengguna untuk dapat mengakses sistem sesuai dengan hak akses yang dimiliki. Pada Gambar \ref{fig:halaman_login}, pengguna diminta untuk memasukkan \textit{email} dan kata sandi yang telah terdaftar sebagai proses verifikasi identitas sebelum masuk ke dalam sistem.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.8\textwidth]{gambar/media/image16.png}
-    \caption{Tampilan Halaman \textit{Login}}
-    \label{fig:halaman_login}
-\end{figure}
-
-Sistem akan melakukan validasi terhadap data yang dimasukkan oleh pengguna. Apabila data yang diberikan valid, pengguna akan diarahkan ke \textit{dashboard} sesuai dengan peran masing-masing, seperti mahasiswa, admin Sarpras, atau petugas \textit{security}. Sebaliknya, jika data tidak valid, sistem akan menampilkan pesan kesalahan sebagai informasi kepada pengguna. Halaman \textit{Login} dirancang dengan tampilan sederhana dan responsif guna memberikan kemudahan serta kenyamanan dalam proses autentikasi pengguna.
-
-\newpage
-\subsection{Halaman \textit{Register}}
-Halaman \textit{Register} digunakan oleh pengguna baru untuk melakukan pendaftaran akun sebelum dapat mengakses sistem. Pada Gambar \ref{fig:halaman_register}, pengguna diminta untuk mengisi data diri secara lengkap, seperti nama, \textit{email}, kata sandi, identitas mahasiswa, serta informasi organisasi yang terkait dengan pengajuan peminjaman.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.8\textwidth]{gambar/media/image17.png}
-    \caption{Tampilan Halaman \textit{Register}}
-    \label{fig:halaman_register}
-\end{figure}
-
-Sistem melakukan validasi terhadap data yang dimasukkan untuk memastikan keakuratan dan kelengkapan informasi. Setelah proses pendaftaran berhasil, data pengguna akan disimpan ke dalam sistem dan akun dapat digunakan untuk melakukan \textit{login}. Halaman \textit{Register} dirancang agar mudah dipahami dan digunakan, sehingga proses pembuatan akun dapat dilakukan secara efektif dan efisien oleh pengguna.
-
-\subsection{\textit{Dashboard} Mahasiswa}
-\textit{Dashboard} Mahasiswa merupakan halaman utama yang diakses oleh mahasiswa setelah berhasil melakukan \textit{login} ke dalam sistem. Halaman ini berfungsi sebagai pusat informasi dan aktivitas mahasiswa dalam proses peminjaman sarana dan prasarana kampus.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.5\textwidth]{gambar/media/image18.png}
-    \caption{Tampilan \textit{Dashboard} Mahasiswa}
-    \label{fig:dashboard_mahasiswa}
-\end{figure}
-
-Pada Gambar \ref{fig:dashboard_mahasiswa}, ditampilkan ringkasan informasi peminjaman, kalender jadwal penggunaan fasilitas, serta agenda harian yang berkaitan dengan peminjaman yang diajukan. Selain itu, mahasiswa dapat mengakses fitur utama seperti pengajuan peminjaman, melihat status dan riwayat peminjaman, serta memantau jadwal penggunaan sarana dan prasarana. \textit{Dashboard} Mahasiswa dirancang untuk memudahkan pengguna dalam memantau dan mengelola aktivitas peminjaman secara terstruktur dan efisien.
-
-\subsection{\textit{Form} Pengajuan Peminjaman}
-\textit{Form} Pengajuan Peminjaman digunakan oleh mahasiswa untuk mengajukan peminjaman sarana dan prasarana kampus melalui sistem. Pada Gambar \ref{fig:form_pengajuan}, mahasiswa mengisi data pengajuan yang meliputi informasi kegiatan, pilihan ruangan dan/atau barang yang akan dipinjam, jadwal penggunaan, serta dokumen pendukung peminjaman.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.8\textwidth]{gambar/media/image19.png}
-    \caption{Tampilan \textit{Form} Pengajuan}
-    \label{fig:form_pengajuan}
-\end{figure}
-
-Sistem akan melakukan validasi terhadap data yang dimasukkan sebelum pengajuan diproses. Setelah pengajuan dikirim, data akan disimpan dalam sistem dan menunggu proses verifikasi oleh pihak Sarpras. \textit{Form} ini dirancang secara terstruktur dan mudah digunakan untuk membantu mahasiswa dalam menyampaikan pengajuan peminjaman secara jelas dan terdokumentasi dengan baik.
-
-\subsection{\textit{Dashboard} Sarpras}
-\textit{Dashboard} Sarpras merupakan halaman utama yang digunakan oleh pihak Sarana dan Prasarana untuk mengelola dan memantau seluruh proses peminjaman dalam sistem. Halaman ini menampilkan ringkasan informasi pengajuan peminjaman, khususnya pengajuan yang masih menunggu proses verifikasi.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.8\textwidth]{gambar/media/image20.png}
-    \caption{Tampilan \textit{Dashboard} Sarpras}
-    \label{fig:dashboard_sarpras}
-\end{figure}
-
-Melalui \textit{Dashboard} Sarpras pada Gambar \ref{fig:dashboard_sarpras}, admin dapat mengakses fitur manajemen data sarana dan prasarana, melakukan verifikasi pengajuan peminjaman, serta memantau jadwal penggunaan fasilitas kampus. \textit{Dashboard} ini dirancang untuk membantu pihak Sarpras dalam menjalankan tugas pengelolaan peminjaman secara terpusat, efisien, dan terkontrol.
-
-\subsection{\textit{Form} Verifikasi Peminjaman}
-\textit{Form} Verifikasi Peminjaman digunakan oleh pihak Sarpras untuk melakukan pemeriksaan dan pengambilan keputusan terhadap pengajuan peminjaman yang diajukan oleh mahasiswa. Pada Gambar \ref{fig:form_verifikasi_peminjaman}, Sarpras dapat melihat daftar pengajuan yang menunggu verifikasi beserta detail informasi peminjaman yang diajukan.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.8\textwidth]{gambar/media/image21.png}
-    \caption{Tampilan \textit{Form} Verifikasi Peminjaman}
-    \label{fig:form_verifikasi_peminjaman}
-\end{figure}
-
-Berdasarkan hasil pemeriksaan data dan dokumen pendukung, Sarpras dapat memberikan keputusan berupa persetujuan atau penolakan pengajuan peminjaman. Setiap keputusan yang diambil akan dicatat oleh sistem dan disampaikan kepada mahasiswa melalui notifikasi sebagai informasi hasil verifikasi. \textit{Form} ini dirancang untuk mendukung proses verifikasi peminjaman secara sistematis, transparan, dan terdokumentasi.
-
-\subsection{Halaman Laporan Peminjaman}
-Halaman Laporan Peminjaman digunakan oleh pihak Sarpras untuk melihat rekapitulasi data peminjaman sarana dan prasarana yang tersimpan dalam sistem. Halaman ini menyajikan informasi peminjaman secara terstruktur sehingga memudahkan proses pemantauan dan evaluasi.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.6\textwidth]{gambar/media/image22.png}
-    \caption{Tampilan Halaman Laporan Peminjaman}
-    \label{fig:halaman_laporan_peminjaman}
-\end{figure}
-
-\newpage
-Pada Gambar \ref{fig:halaman_laporan_peminjaman}, pengguna dapat melakukan penyaringan data berdasarkan periode waktu dan status peminjaman. Data laporan dapat digunakan sebagai bahan dokumentasi dan pendukung dalam penyusunan laporan administrasi. Halaman Laporan Peminjaman dirancang untuk membantu pihak Sarpras dalam memperoleh informasi peminjaman secara akurat dan sistematis.
-
-\subsection{\textit{Dashboard} \textit{Security}}
-\textit{Dashboard} \textit{Security} merupakan halaman utama yang digunakan oleh petugas keamanan untuk memantau dan memverifikasi kehadiran peminjam sarana dan prasarana kampus. Halaman ini menampilkan daftar jadwal peminjaman yang berlangsung pada hari berjalan beserta status verifikasi kehadiran peminjam.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=1.0\textwidth]{gambar/media/image23.png}
-    \caption{Tampilan \textit{Dashboard} \textit{Security}}
-    \label{fig:dashboard_security}
-\end{figure}
-
-Melalui \textit{Dashboard} \textit{Security} pada Gambar \ref{fig:dashboard_security}, petugas dapat melakukan pengecekan kehadiran peminjam berdasarkan jadwal yang telah disetujui serta mencatat hasil verifikasi ke dalam sistem. \textit{Dashboard} ini dirancang untuk mendukung proses pengawasan penggunaan fasilitas kampus agar sesuai dengan jadwal dan ketentuan yang telah ditetapkan.
-
-\newpage
-\subsection{\textit{Form} Verifikasi Kehadiran}
-\textit{Form} Verifikasi Kehadiran digunakan oleh petugas \textit{security} untuk mencatat dan memverifikasi kehadiran peminjam pada saat penggunaan sarana dan prasarana kampus. Pada Gambar \ref{fig:form_verifikasi_kehadiran}, petugas dapat melihat detail jadwal peminjaman yang sedang berlangsung serta melakukan konfirmasi kehadiran peminjam sesuai dengan data yang tercatat dalam sistem.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.8\textwidth]{gambar/media/image24.png}
-    \caption{Tampilan \textit{Form} Verifikasi Kehadiran}
-    \label{fig:form_verifikasi_kehadiran}
-\end{figure}
-
-Hasil verifikasi kehadiran akan disimpan dan terdokumentasi sebagai bagian dari riwayat peminjaman. \textit{Form} ini dirancang untuk memastikan penggunaan sarana dan prasarana sesuai dengan jadwal yang telah disetujui serta mendukung pengawasan dan pengendalian fasilitas kampus secara tertib dan terstruktur.
-
-\section{Pengujian}
-
-\subsection{Pengujian \textit{Black Box}}
-Pengujian \textit{Black Box} dilakukan dengan memvalidasi \textit{input} dan \textit{output} sistem tanpa melihat struktur internal kode. Pengujian mencakup modul autentikasi, \textit{master data}, peminjaman, kehadiran, notifikasi, \textit{RBAC}, serta pengujian antarmuka pengguna (\textit{UI}). Detail skenario dan hasil pengujian disajikan pada Tabel \ref{tab:pengujian_aplikasi}. Berdasarkan hasil pengujian tersebut, seluruh skenario uji berhasil dijalankan dengan status \textit{PASS}.
-
-\begin{table}[H]
-    \centering
-    \caption{Pengujian Aplikasi}
-    \label{tab:pengujian_aplikasi}
-    \begin{tabularx}{\textwidth}{|c|l|X|X|c|}
-        \hline
-        No. & Modul/Fitur & Skenario Uji & Hasil Yang Diharapkan & Hasil Uji \\
-        \hline
-        1. & \textit{Login} & \textit{Input email} \& \textit{password} valid & Masuk \textit{dashboard} sesuai \textit{role} & \textit{Passed} \\
-        \hline
-        2. & \textit{Login} & \textit{Input password} salah & Pesan \textit{error} muncul & \textit{Passed} \\
-        \hline
-        3. & \textit{Register} & Data valid & Akun berhasil dibuat & \textit{Passed} \\
-        \hline
-        4. & Pengajuan Peminjaman & Data lengkap & Status \textit{PENDING} & \textit{Passed} \\
-        \hline
-        5. & Verifikasi Peminjaman & \textit{Approve} data & Status \textit{APPROVED} & \textit{Passed} \\
-        \hline
-        6. & Pembatalan Peminjaman & Klik batal & Status \textit{CANCELED} & \textit{Passed} \\
-        \hline
-        7. & Kehadiran & \textit{Input} kehadiran & Data tersimpan & \textit{Passed} \\
-        \hline
-        8. & \textit{RBAC} & Akses tanpa hak & Akses ditolak & \textit{Passed} \\
-        \hline
-        9. & Notifikasi & Aksi peminjaman & Notifikasi muncul & \textit{Passed} \\
-        \hline
-        10. & \textit{Logout} & Klik \textit{logout} & Kembali ke halaman \textit{dashboard} \textit{guest} & \textit{Passed} \\
-        \hline
-    \end{tabularx}
-\end{table}
-\vspace{-0.5cm}
-
-Berdasarkan tabel di atas, dapat disimpulkan bahwa seluruh fungsi sistem telah berjalan sesuai dengan spesifikasi dan tidak ditemukan kegagalan pada proses pengujian fungsional.
-
-\subsection{Pengujian \textit{Code Coverage}}
-Pengujian \textit{code coverage} menggunakan \texttt{go test} dilakukan untuk mengukur sejauh mana kode program \textit{backend} Sistem Informasi Peminjaman Sarana dan Prasarana Kampus telah dieksekusi selama proses \textit{unit testing}. Pengujian difokuskan pada \textit{layer service} yang merepresentasikan logika bisnis utama sistem.
-
-Hasil pengujian menunjukkan nilai \textit{code coverage} sebesar 31,9\%. Nilai ini dipengaruhi oleh beberapa fungsi yang tidak dilakukan pengujian unit secara langsung, seperti konstruktor \textit{service}, fungsi pengiriman \textit{email}, serta ekspor data ke format \textit{Excel} yang bergantung pada layanan eksternal dan \textit{file system}.
+Berikut adalah implementasi fungsi ekstraksinya:
+\begin{verbatim}
+// File: utils/parser.go
+func ExtractAndSaveLinks(noteID primitive.ObjectID, content string) {
+    // Regex untuk mendeteksi URL
+    linkRegex := regexp.MustCompile(`https?://[^\s]+`)
+    links := linkRegex.FindAllString(content, -1)
     
-\newpage
-Sementara itu, fungsi utama sistem seperti autentikasi pengguna, pengajuan peminjaman, verifikasi peminjaman, pembatalan peminjaman, dan pencatatan kehadiran telah diuji dengan tingkat \textit{coverage} di atas 75\%, sehingga dapat disimpulkan bahwa logika bisnis inti sistem telah berjalan dengan baik dan sesuai kebutuhan fungsional. Rincian persentase \textit{coverage} untuk masing-masing \textit{service} disajikan pada Tabel \ref{tab:hasil_code_coverage}.
+    // Trigger insert ke database terpisah
+    for _, link := range links {
+        db.InsertLink(noteID, link)
+    }
+}
+\end{verbatim}
+
+\section{Implementasi Integrasi API (\textit{Webhook} \& OAuth 2.0)}
+Keunggulan utama dari \textit{Kawai Assistant} adalah kemampuannya berinteraksi dengan layanan eksternal secara aman dan \textit{real-time}.
+
+\subsection{Penerimaan Pesan via WhatsApp \textit{Webhook}}
+Setiap pesan yang dikirimkan oleh pengguna ke nomor WhatsApp bot tidak ditangani secara \textit{polling}, melainkan didorong (\textit{pushed}) langsung oleh penyedia API (\textit{Fonnte Gateway}) ke \textit{endpoint webhook} sistem. Hal ini menjamin efisiensi server dan waktu respons yang seketika \textit{(real-time)}.
+
+Berikut adalah potongan \textit{Controller} yang menangani paket data (\textit{payload}) dari \textit{webhook}:
+\begin{verbatim}
+// File: controller/webhook.go
+func HandleWhatsAppWebhook(c *fiber.Ctx) error {
+    var req WebhookRequest
+    if err := c.BodyParser(&req); err != nil {
+        return c.SendStatus(400)
+    }
+    
+    // Mengekstrak pengirim dan pesan
+    sender := req.Sender
+    message := req.Message
+    
+    // Meneruskan ke NLP/Router logika
+    responseMessage := ProcessCommand(sender, message)
+    
+    return SendWhatsAppMessage(sender, responseMessage)
+}
+\end{verbatim}
+
+\subsection{Otorisasi Google Drive Menggunakan OAuth 2.0}
+Untuk mengamankan akses ke akun Google Drive pengguna saat melakukan pencadangan data (\textit{backup}), sistem tidak meminta kata sandi pengguna. Sistem memanfaatkan protokol standar keamanan OAuth 2.0. Proses ini menghasilkan \textit{Access Token} (berlaku sementara) dan \textit{Refresh Token} (untuk memperbarui akses tanpa izin ulang).
+
+Siklus kode otorisasi OAuth 2.0 ditangani melalui \textit{library} resmi Google:
+\begin{verbatim}
+// File: service/google_auth.go
+func GetAuthURL() string {
+    url := googleOAuthConfig.AuthCodeURL("state-token", 
+        oauth2.AccessTypeOffline)
+    return url
+}
+
+func SaveTokenFromCode(authCode string) error {
+    tok, err := googleOAuthConfig.Exchange(context.TODO(), authCode)
+    if err != nil { return err }
+    // Simpan token ke MongoDB (Koleksi google_tokens)
+    return db.SaveGoogleToken(tok)
+}
+\end{verbatim}
+
+\section{Implementasi Fitur Utama Sistem}
+
+\subsection{Fitur Simpan Catatan (catat)}
+Berdasarkan Gambar \ref{fig:fitur_simpan}, terlihat interaksi antara pengguna dan sistem saat melakukan input data. Pengguna mengirimkan perintah dengan format ``catat [isi pesan]''. Sistem \textit{backend} kemudian memproses pesan tersebut menggunakan \textit{Regular Expression} untuk memisahkan kata kunci perintah dan konten catatan. Setelah data berhasil disimpan ke koleksi \texttt{notes} di MongoDB, bot secara otomatis mengirimkan pesan balasan \textit{(feedback)} yang menyertakan ID unik catatan sebagai konfirmasi bahwa data telah aman tersimpan.
+
+\begin{figure}[htbp]
+    \centering
+  
+    \includegraphics[width=0.4\textwidth]{gambar/media/image_simpan.jpg}
+    \caption{Antarmuka Penyimpanan Catatan via WhatsApp}
+    \label{fig:fitur_simpan}
+\end{figure}
+
+\subsection{Fitur Melihat Catatan (list)}
+Gambar \ref{fig:fitur_list} mendemonstrasikan fungsi pengambilan data \textit{(data retrieval)}. Saat pengguna mengirimkan perintah pencarian (misalnya: ``list''), sistem melakukan kueri pencarian teks \textit{(text search)} pada basis data. Hasil kueri tersebut kemudian diformat ulang oleh sistem menjadi daftar pesan yang mudah dibaca \textit{(human-readable)} dan dikirimkan kembali ke WhatsApp pengguna. Hal ini menunjukkan bahwa sistem mampu menyajikan informasi yang tersimpan dengan cepat dan akurat.
+
+\begin{figure}[htbp]
+    \centering
+
+    \includegraphics[width=0.4\textwidth]{gambar/media/image_list.jpg}
+    \caption{Hasil Data Catatan pada Antarmuka Chatbot}
+    \label{fig:fitur_list}
+\end{figure}
+
+\subsection{Fitur Backup \& Hasil di Google Drive}
+Fitur integrasi layanan pihak ketiga diperlihatkan pada Gambar \ref{fig:fitur_backup_wa} dan Gambar \ref{fig:fitur_backup_gdrive}. Pada Gambar \ref{fig:fitur_backup_wa}, pengguna memicu proses pencadangan dengan perintah ``backup''. Sistem merespons dengan tautan \textit{(link)} menuju berkas yang telah diunggah. 
+
+\begin{figure}[htbp]
+    \centering
+    % Ganti 'image_backup_wa.png' dengan nama file screenshot WA saat ketik backup
+    \includegraphics[width=0.4\textwidth]{gambar/media/fitur_backup.jpg}
+    \caption{Integrasi Pencadangan Otomatis ke Google Drive via WhatsApp}
+    \label{fig:fitur_backup_wa}
+\end{figure}
+
+Selanjutnya, pada Gambar \ref{fig:fitur_backup_gdrive} terlihat bukti bahwa berkas cadangan (dengan format \texttt{.txt}) telah berhasil masuk ke dalam folder Google Drive pengguna. Proses ini membuktikan keberhasilan implementasi protokol OAuth 2.0 dan Google Drive API dalam menangani otentikasi dan transfer data antar \textit{platform}.
+
+\begin{figure}[htbp]
+    \centering
+    % Ganti 'image_backup_gdrive.png' dengan nama file screenshot hasil di Google Drive
+    \includegraphics[width=0.8\textwidth]{gambar/media/drive.jpg}
+    \caption{Bukti Berkas Cadangan Tersimpan di Google Drive}
+    \label{fig:fitur_backup_gdrive}
+\end{figure}
+
+
+\section{Implementasi Hosting dan Deployment}
+Tahap \textit{deployment} dilakukan untuk membuat sistem dapat diakses secara publik melalui internet. Aplikasi \textit{backend} diunggah \textit{(deployed)} menggunakan layanan \textit{cloud platform} Vercel dengan arsitektur \textit{Serverless Functions}. Gambar \ref{fig:deploy_vercel} menampilkan halaman \textit{project overview} di \textit{website} Vercel. Pendekatan \textit{serverless} dipilih karena efisiensi biaya dan kemampuan skalabilitas otomatis saat trafik meningkat.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{gambar/media/vercel.png}
+    \caption{Status Deployment Backend pada Dashboard Vercel}
+    \label{fig:deploy_vercel}
+\end{figure}
+
+Konfigurasi lingkungan produksi diatur melalui \textit{file} \texttt{vercel.json} yang mengarahkan seluruh lalu lintas HTTP ke fungsi utama \texttt{api/index.go}. Selain itu, untuk manajemen basis data, sistem menggunakan layanan MongoDB Atlas \textit{(Database as a Service)} yang menjamin ketersediaan data \textit{(uptime)} yang tinggi dan keamanan koneksi terenkripsi.
+
+\subsection{Pengujian \textit{Unit Testing} dan \textit{Code Coverage} (Struktural)}
+Pengujian struktural dilakukan untuk memastikan logika internal kode (fungsi) bekerja tanpa kesalahan teknis. Pengujian ini menggunakan \textit{framework} bawaan bahasa pemrograman Go, yaitu \texttt{testing}.
+
+Pada penelitian ini, dilakukan uji skenario untuk fungsi pembuatan token JWT (\texttt{TestGenerateMagicLinkToken}) dan fungsi validasi autentikasi. Hasil pengujian menunjukkan bahwa \textit{test case} berhasil dilalui (\textit{PASS}) dengan durasi eksekusi yang sangat efisien (0.334 detik).
+
+Berdasarkan hasil eksekusi perintah \texttt{go test}, diperoleh hasil cakupan kode (\textit{code coverage}) pada modul-modul kritis aplikasi. Rincian hasil pengujian \textit{Code Coverage} tersebut dapat dilihat pada Tabel \ref{tab:code_coverage}.
 
 \begin{table}[htbp]
     \centering
-    \caption{Ringkasan Hasil \textit{Code Coverage Backend}}
-    \label{tab:hasil_code_coverage}
-    \begin{tabularx}{\textwidth}{|c|l|X|c|}
+    \caption{Hasil Pengujian \textit{Code Coverage}}
+    \label{tab:code_coverage}
+    \begin{tabularx}{\textwidth}{|c|l|c|c|X|}
         \hline
-        No & Service & Fungsi Utama & Coverage (\%) \\
+        \textbf{No} & \textbf{Paket (Modul)} & \textbf{Persentase} & \textbf{Status} & \textbf{Keterangan} \\
         \hline
-        1 & \textit{Auth Service} & \textit{Login}, \textit{Register} & 75 -- 100 \\
+        1 & \texttt{config} & 100.0\% & Valid & Seluruh logika konfigurasi, \textit{Environment Variable}, dan \textit{Header} CORS telah teruji sepenuhnya. \\
         \hline
-        2 & \textit{Code Generator} & \textit{generateCode} & 100 \\
+        2 & \texttt{route} & 52.4\% & Valid & Mayoritas jalur akses (\textit{endpoint}) API dan mekanisme \textit{routing} telah teruji alurnya. \\
         \hline
-        3 & \textit{Kehadiran Service} & \textit{CreateKehadiran} & 88.2 \\
-        \hline
-        4 & \textit{Peminjaman Service} & \textit{Create}, \textit{Verifikasi}, \textit{Cancel} & 76.9 -- 87.5 \\
-        \hline
-        5 & \textit{Export Service} & \textit{Generate Excel} & 0 \\
-        \hline
-        6 & \textit{Email Service} & Kirim Notifikasi & 0 \\
-        \hline
-        \multicolumn{3}{|c|}{\textbf{Total \textit{Coverage}}} & \textbf{31.9} \\
+        3 & \texttt{helper} & 16.1\% & Cukup & Validasi pada fungsi pembungkus (\textit{wrapper}) koneksi basis data dan komunikasi API eksternal. \\
         \hline
     \end{tabularx}
 \end{table}
 
-Hasil visual pengujian \textit{Code Coverage} disajikan dalam bentuk laporan \textit{HTML} dan dilampirkan pada bagian Lampiran \textit{Code Coverage} sebagai bukti pendukung.
+Hasil \textit{output} terminal dari pengujian unit beserta rincian \textit{coverage}-nya ditunjukkan secara visual pada Gambar \ref{fig:unit_testing}. Tingginya persentase pada paket konfigurasi dan rute menunjukkan bahwa pondasi sistem dan alur API telah dibangun dengan stabil serta dapat diandalkan.
 
-\section{\textit{Repository GitHub Project}}
-\textit{Repository GitHub} digunakan sebagai media penyimpanan dan pengelolaan \textit{source code} dalam pengembangan Sistem Informasi Peminjaman Sarana dan Prasarana Kampus. \textit{Repository} ini mendukung pengendalian versi dan dokumentasi selama proses pengembangan. Struktur \textit{repository} dipisahkan antara \textit{backend} dan \textit{frontend} untuk memudahkan pengelolaan kode. \textit{Repository} proyek dapat diakses melalui:
-\begin{enumerate}[label=(\alph*)]
-    \item \url{https://github.com/ditverse/proyek-2-backend}
-    \item \url{https://github.com/ditverse/proyek-2-frontend}
-\end{enumerate}
-Penggunaan \textit{GitHub} membantu memastikan proses pengembangan sistem berjalan secara terstruktur dan terdokumentasi dengan baik.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{gambar/media/terminal.png}
+    \caption{Hasil Eksekusi \textit{Unit Testing} dan \textit{Code Coverage} pada Terminal}
+    \label{fig:unit_testing}
+\end{figure}
+
+\subsection{Pengujian \textit{Black Box} (Fungsional dengan Postman)}
+Pengujian fungsional dilakukan menggunakan alat bantu \textit{Postman} untuk mensimulasikan permintaan dari klien web (aplikasi) ke \textit{backend} API. Pengujian ini bertujuan memvalidasi keakuratan \textit{response} RESTful API.
+
+\subsubsection{Pengujian Login dan \textit{Magic Link}}
+Pengujian skenario \textit{login} dimulai dengan memverifikasi data pengguna yang terdaftar. Jika \textit{login} berhasil, API akan merespons dengan status \texttt{200 OK} dan menyertakan URL \textit{Magic Link} yang mengandung token JWT untuk otorisasi sesi, seperti yang terlihat pada Gambar \ref{fig:postman_login}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{gambar/media/image_berhasil_login.png}
+    \caption{Tampilan Uji Coba Generate \textit{Magic Link} via Postman}
+    \label{fig:postman_login}
+\end{figure}
+
+\subsubsection{Pengujian Akses Data Catatan (Metode GET)}
+Skenario berikutnya adalah meminta data catatan ke \textit{endpoint dashboard} dengan menyertakan Token JWT yang valid di bagian \textit{Header}. Sistem memverifikasi token dan merespons dengan status \texttt{200 OK}, menampilkan \textit{array} data catatan dalam format JSON Gambar \ref{fig:postman_get}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{gambar/media/image_notes.png}
+    \caption{Tampilan Uji Coba Akses Data Catatan Pengguna}
+    \label{fig:postman_get}
+\end{figure}
+
+\subsubsection{Pengujian Keamanan / Akses Ditolak (Metode GET tanpa Token)}
+Untuk menguji kehandalan sistem keamanan JWT, dilakukan permintaan (\textit{request}) ke \textit{endpoint} privat secara sengaja tanpa menyertakan Token \textit{Authorization}. Sesuai dengan perancangan keamanan, sistem menolak permintaan tersebut dengan melempar kode status \texttt{401 Unauthorized} Gambar \ref{fig:postman_unauth}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{gambar/media/image_unauthorized.png}
+    \caption{Tampilan Penolakan Akses (\textit{Unauthorized})}
+    \label{fig:postman_unauth}
+\end{figure}
+
+\subsection{Pengujian Integrasi WhatsApp}
+Tahap akhir adalah menguji fungsionalitas utama dari perspektif pengguna akhir (UI WhatsApp). Skenario ini menguji responsibilitas \textit{chatbot} dalam membalas perintah secara \textit{real-time}. 
+
+Saat pengguna mengirimkan perintah \texttt{"dashboard"}, \textit{Webhook} sistem berhasil menangkap pesan, memproses pembuatan \textit{Magic Link}, dan \textit{Gateway} berhasil mengirimkan balasan tautan tersebut kembali ke aplikasi WhatsApp pengguna dengan akurat Gambar \ref{fig:wa_integration}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.4\textwidth]{gambar/media/token_wa.jpg}
+    \caption{Tampilan Interaksi Pengguna dengan Bot WhatsApp}
+    \label{fig:wa_integration}
+\end{figure}
