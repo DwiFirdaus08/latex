@@ -31,7 +31,7 @@
 \usepackage{tabularx}
 \usepackage{longtable}
 \usepackage{ragged2e}
-\usepackage[normalem]{ulem} % Added ulem package
+
 
 % Page Setup
 \geometry{
@@ -143,38 +143,40 @@
         
         % Jenis Laporan
         {\fontsize{12}{14}\selectfont
-        \textbf{LAPORAN PROYEK II}\par}
+        \textbf{LAPORAN PROYEK III}\par}
         \vspace{0.5cm}
         {\fontsize{12}{14}\selectfont
-        Diajukan untuk Memenuhi Kelulusan Matakuliah Proyek 2 pada Program Studi DIV Teknik Informatika\par}
+        Diajukan Sebagai Salah Satu Syarat Kelulusan Matakuliah Proyek III\\
+        Pada Program Studi Sarjana Terapan Teknik Informatika\par}
         
         \vspace{1.5cm}
         
-        % Logo
+        % Logo (Pastikan file logo.png ada di folder utama/gambar)
         \IfFileExists{logo.png}{
             \includegraphics[width=0.4\textwidth]{logo.png}
         }{
-            {\fontsize{16}{19}\bfseries Logo\par}
+            {\fontsize{16}{19}\bfseries Logo ULBI\par}
         }
 
         \vspace{1.5cm}
         
         % Penulis
         {\fontsize{12}{14}\selectfont
-        \textbf{DISUSUN OLEH :}\par}
+        \textbf{Oleh :}\par}
         \vspace{0.5cm}
         
+        % Mengubah format ke Nama dulu, baru NPM agar rapi
         \begin{tabular}{ll}
-            \textbf{\@myNIMOne} & \textbf{\@myNameOne} \\
-            \textbf{\@myNIMTwo} & \textbf{\@myNameTwo}
+            \textbf{\@myNameOne} & \textbf{\@myNIMOne} \\
+            \textbf{\@myNameTwo} & \textbf{\@myNIMTwo}
         \end{tabular}\par
         
         \vfill
         
-        % Program Studi dan Informasi
+        % Program Studi dan Informasi Institusi
         {\fontsize{14}{16}\selectfont\bfseries
-        PROGRAM STUDI DIV TEKNIK INFORMATIKA\par
-        SEKOLAH VOKASI\par
+        PROGRAM STUDI D-IV TEKNIK INFORMATIKA\par
+        FAKULTAS SEKOLAH VOKASI\par
         UNIVERSITAS LOGISTIK DAN BISNIS INTERNASIONAL\par
         BANDUNG\par
         \@myYear\par}
@@ -184,10 +186,12 @@
 }
 \makeatother
 
-% Set Metadata
-\myTitle{IMPLEMENTASI METODE SCRUM DALAM PERANCANGAN SISTEM INFORMASI SARANA DAN PRASARANA KAMPUS BERBASIS WEB MENGGUNAKAN CRUD RDBMS}
-\myAuthorOne{MUHAMMAD ARIF RIVALDI}{714240008}
-\myAuthorTwo{RADITYA RIZKI RAHARJA}{714240041}
+% ==========================================
+% Set Metadata Proyek 
+% ==========================================
+\myTitle{RANCANG BANGUN LAYANAN WEB SERVICE ASISTEN PRIBADI (KAWAI ASSISTANT) BERBASIS WHATSAPP DAN MONGODB DENGAN INTEGRASI GOOGLE DRIVE}
+\myAuthorOne{RAIHAN ADITYA HERMAWAN}{714230056}
+\myAuthorTwo{DWI PUSPA FIRDAUS}{714230065}
 \myYear{2026}
 
 % Bibliography Style

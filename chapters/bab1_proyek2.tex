@@ -3,54 +3,62 @@
 \exhyphenpenalty=10000
 \sloppy
 
-\section{Deskripsi Aplikasi}
-Perkembangan teknologi informasi telah mendorong institusi pendidikan tinggi untuk melakukan transformasi digital dalam pengelolaan sumber daya kampus, termasuk sarana dan prasarana \parencite{Ramdany2024}. Pada praktiknya, proses peminjaman sarana dan prasarana di banyak perguruan tinggi masih dilakukan secara manual atau semi-digital, seperti pencatatan berbasis formulir, \textit{spreadsheet} terpisah, atau komunikasi tidak terintegrasi \parencite{PutriNabella2025}. Kondisi ini menimbulkan berbagai permasalahan, antara lain keterlambatan proses, redundansi data, dan potensi bentrok jadwal peminjaman \parencite{Purwati2022}, serta rendahnya akurasi informasi yang menyulitkan pelaporan dan evaluasi secara \textit{real-time} \parencite{Velasquez-Jimenez2025}.
+\section{Latar Belakang}
+Transformasi digital telah menempatkan aplikasi pesan instan sebagai sarana komunikasi utama dalam kehidupan sehari-hari. Di Indonesia, WhatsApp mendominasi pasar aplikasi pesan dengan tingkat penetrasi yang sangat tinggi, digunakan tidak hanya untuk komunikasi personal tetapi juga untuk aktivitas akademik dan profesional \parencite{Haron2021}. Namun, tingginya volume pertukaran pesan seringkali menyebabkan fenomena \textit{information overload}, di mana informasi penting seperti jadwal tugas, catatan rapat, atau ide-ide krusial tertimbun oleh aliran percakapan yang cepat, sehingga menyulitkan pengguna untuk menelusuri kembali informasi tersebut saat dibutuhkan \parencite{Prasetyo2021}.
 
-Sejalan dengan \textit{state of the art} pengembangan sistem informasi basis web, pendekatan iteratif dan adaptif menjadi kebutuhan utama agar sistem dapat berkembang sesuai kebutuhan pengguna yang dinamis. Metode \textit{Scrum}, sebagai salah satu kerangka kerja \textit{Agile}, banyak digunakan dalam pengembangan perangkat lunak modern karena kemampuannya dalam meningkatkan kolaborasi tim \parencite{Nugraha2021}. Selain itu, metode ini dipilih karena menawarkan fleksibilitas terhadap perubahan kebutuhan \parencite{Rifky2022}, serta memfasilitasi percepatan siklus pengembangan \parencite{permana2015scrum}. Namun, penerapan \textit{Scrum} pada pengembangan sistem informasi peminjaman sarana dan prasarana kampus masih memiliki tantangan tersendiri, terutama terkait adaptasi proses di dalam organisasi \parencite{Putrianasari2024}.
+Selain permasalahan manajemen informasi, isu keamanan dan keberlanjutan data \textit{(data persistence)} juga menjadi perhatian utama. Pengguna seringkali menyimpan catatan penting secara lokal pada perangkat \textit{smartphone}, yang memiliki risiko tinggi hilang apabila perangkat mengalami kerusakan. Meskipun solusi penyimpanan awan \textit{(cloud storage)} seperti Google Drive telah tersedia, proses pencadangan \textit{(backup)} data dari platform \textit{chat} ke penyimpanan awan masih dilakukan secara manual dan tidak terintegrasi \parencite{Pocatilu2013}. Hal ini menciptakan celah inefisiensi yang dapat diatasi dengan otomatisasi sistem.
 
-Di sisi lain, sistem informasi peminjaman yang efisien membutuhkan perancangan basis data yang baik untuk menjamin konsistensi dan keandalan data. Penerapan teknik normalisasi basis data menjadi aspek penting dalam meminimalkan redundansi serta meningkatkan efisiensi penyimpanan dan pemrosesan data \parencite{Purwati2022}. Selain itu, kualitas sistem yang dikembangkan perlu dievaluasi secara sistematis, misalnya melalui metode \textit{black box testing} untuk memastikan fungsionalitas sistem sesuai kebutuhan pengguna \parencite{Suwirmayanti2020}, serta pengukuran kinerja untuk menilai keandalan teknis sistem \parencite{Pratama2025}.
+Berdasarkan tinjauan literatur sistematis \textit{(Systematic Literature Review)} yang dilakukan terhadap tren pengembangan \textit{chatbot} modern, terdapat pergeseran paradigma interaksi dari antarmuka visual \textit{(GUI)} menuju antarmuka berbasis percakapan \textit{(CUI)} yang lebih alami \parencite{Folstad2017}. Untuk mengatasi permasalahan manajemen informasi dan integrasi data tersebut, dibutuhkan sebuah solusi \textit{backend} yang handal yang mampu mengintegrasikan antarmuka WhatsApp dengan sistem manajemen basis data yang terstruktur.
 
-\newpage
+Penelitian ini mengusulkan pengembangan "Kawai Assistant", sebuah layanan \textit{Web Service} yang berfungsi sebagai asisten pribadi virtual. Sistem ini dibangun menggunakan bahasa pemrograman Go (Golang) yang dipilih karena keunggulannya dalam hal konkurensi \textit{(concurrency)} dan performa eksekusi yang tinggi dibandingkan bahasa \textit{backend} konvensional lainnya seperti PHP atau Node.js \parencite{Pratama2025}.
 
-Sebagai solusi atas permasalahan tersebut, penelitian ini mengusulkan pengembangan sistem informasi peminjaman sarana dan prasarana kampus berbasis web yang dirancang menggunakan metode \textit{Scrum}, menerapkan konsep \textit{CRUD} terintegrasi berbasis RDBMS, serta mendukung pemrosesan data secara \textit{real-time}. Sistem ini dirancang dengan struktur basis data yang ternormalisasi untuk menjaga integritas data dan diuji secara menyeluruh menggunakan pendekatan \textit{black box testing} untuk menjamin kualitas fungsionalnya \parencite{PutriNabella2025}.
+Dari sisi penyimpanan data, sistem ini menerapkan basis data NoSQL MongoDB. Pemilihan MongoDB didasarkan pada fleksibilitas skema dokumen BSON yang mampu menangani variasi format pesan dan \textit{log} aktivitas secara efisien, serta mendukung skalabilitas data yang lebih baik dibandingkan basis data relasional tradisional seperti MySQL, terutama dalam penanganan data tidak terstruktur \parencite{Gyorodi2022, Silalahi2018}. Dengan memadukan arsitektur \textit{RESTful API} \parencite{Novianto2022}, keamanan \textit{JSON Web Token} (JWT) \parencite{Wijaya2023}, dan integrasi Google Drive API, proyek ini bertujuan menyediakan solusi manajemen produktivitas yang aman, otomatis, dan mudah diakses.
 
-Berbeda dengan sebagian besar penelitian sebelumnya yang memfokuskan sistem peminjaman sarana dan prasarana pada interaksi administratif antara pengguna dan pengelola, seperti pada sistem manajemen aset sekolah \parencite{PutriNabella2025} maupun sistem manajemen ruang rapat \parencite{Herlambang2020}, penelitian ini juga mengintegrasikan peran petugas keamanan (security) sebagai aktor sistem untuk melakukan validasi kehadiran peminjam secara langsung di lapangan. Integrasi ini memungkinkan sistem tidak hanya mencatat dan menyetujui peminjaman secara digital, tetapi juga memastikan kesesuaian antara jadwal peminjaman pada sistem dengan penggunaan sarana secara aktual guna meminimalkan risiko ketidakakuratan data dan konflik jadwal \parencite{Purwati2022}. Pendekatan ini bertujuan untuk menghilangkan celah verifikasi operasional (operational blind spot) yang sering terjadi pada sistem peminjaman konvensional, serta memperkuat pengendalian pemanfaatan sarana dan prasarana kampus secara menyeluruh \parencite{Ramdany2024}.
-
-Kontribusi utama dari penelitian ini meliputi: (1) penyajian implementasi metode \textit{Scrum} secara sistematis dalam pengembangan sistem informasi peminjaman sarana dan prasarana kampus berbasis web yang terintegrasi dengan validasi administratif dan lapangan; (2) perancangan dan implementasi sistem \textit{CRUD} terintegrasi dan \textit{real-time} yang mendukung efisiensi operasional dengan pendekatan \textit{green computing}; (3) perancangan struktur basis data ternormalisasi untuk meminimalkan redundansi dan meningkatkan kualitas pengelolaan data; serta (4) evaluasi kualitas sistem melalui kombinasi pengujian fungsional dan pengukuran \textit{code coverage}. Diharapkan hasil penelitian ini dapat menjadi referensi dan solusi praktis bagi institusi pendidikan dalam mengembangkan sistem pengelolaan sarana dan prasarana kampus yang efektif, efisien, dan berkelanjutan.
-
-\section{Rumusan Masalah}
-Berdasarkan latar belakang permasalahan yang telah diuraikan pada bagian sebelumnya, pengelolaan peminjaman sarana dan prasarana kampus masih menghadapi berbagai kendala, seperti proses yang belum terintegrasi, potensi redundansi data, keterbatasan pemantauan peminjaman secara \textit{real-time}, serta belum optimalnya penerapan metode pengembangan dan pengujian sistem yang sistematis. Oleh karena itu, diperlukan suatu sistem informasi berbasis web yang dirancang dengan pendekatan pengembangan yang adaptif, efisien, dan berorientasi pada kualitas sistem.
-
-Adapun rumusan masalah dalam penelitian ini adalah sebagai berikut:
+\section{Identifikasi Masalah}
+Berdasarkan latar belakang yang telah dipaparkan, identifikasi masalah dalam penelitian ini adalah:
 \begin{enumerate}
-    \item Bagaimana penerapan metode \textit{Scrum} dalam perancangan dan pengembangan sistem informasi peminjaman sarana dan prasarana kampus berbasis web?
-    \item Bagaimana perancangan dan implementasi sistem informasi peminjaman sarana dan prasarana kampus berbasis web menggunakan \textit{CRUD} terintegrasi dan \textit{real-time} dengan penerapan \textit{green computing} untuk meningkatkan efisiensi sistem?
-    
-
-    \item Bagaimana merancang struktur basis data menggunakan teknik normalisasi untuk meminimalkan redundansi data pada sistem informasi peminjaman sarana dan prasarana kampus?
-    \item Bagaimana penerapan metode pengujian \textit{black box testing} dan pengukuran \textit{code coverage} dalam mengevaluasi kualitas sistem?
+    \item Kesulitan pengguna dalam mengelola dan mencari kembali informasi penting yang tersebar dalam riwayat percakapan \textit{(chat history)} WhatsApp yang panjang.
+    \item Tidak tersedianya fitur pengingat \textit{(reminder)} otomatis yang terprogram langsung di dalam antarmuka \textit{native} WhatsApp.
+    \item Proses pencadangan data catatan ke Google Drive masih bersifat manual, sehingga rentan terhadap kelalaian pengguna.
+    \item Dibutuhkan mekanisme autentikasi sistem yang aman namun tetap praktis tanpa mengharuskan pengguna mengingat \textit{username} dan \textit{password} yang rumit.
 \end{enumerate}
 
 \section{Tujuan}
-Tujuan dari penelitian ini adalah untuk merancang, mengembangkan, dan mengevaluasi sistem informasi peminjaman sarana dan prasarana kampus berbasis web yang efektif, efisien, dan berkualitas melalui penerapan metode pengembangan dan pengujian sistem yang sistematis.
-
-Secara khusus, tujuan penelitian ini adalah sebagai berikut:
+Tujuan utama dari pembangunan proyek ini adalah:
 \begin{enumerate}
-    \item Menerapkan metode \textit{Scrum} dalam proses perancangan dan pengembangan sistem informasi peminjaman sarana dan prasarana kampus berbasis web secara iteratif dan adaptif.
-    \item Merancang dan mengimplementasikan sistem informasi peminjaman sarana dan prasarana kampus berbasis web menggunakan konsep \textit{CRUD} terintegrasi dan \textit{real-time} dengan penerapan prinsip \textit{green computing} untuk meningkatkan efisiensi penggunaan sumber daya sistem.
-    \newpage
-    \item Merancang struktur basis data ternormalisasi guna meminimalkan redundansi data serta menjaga konsistensi dan integritas data pada sistem informasi peminjaman sarana dan prasarana kampus.
-    \item Mengevaluasi kualitas sistem yang dikembangkan melalui penerapan metode \textit{Black Box Testing} untuk validasi fungsionalitas, serta pengukuran \textit{Code Coverage} menggunakan fitur \texttt{go test -cover} untuk menganalisis efektivitas pengujian unit dan tingkat keterujian kode sumber secara mendalam.
+    \item Merancang bangun layanan \textit{Web Service} (API) menggunakan bahasa pemrograman Go (Golang) untuk menangani logika bisnis \textit{(business logic)} asisten pribadi.
+    \item Mengimplementasikan perancangan basis data NoSQL (MongoDB) yang memenuhi standar minimal 10 koleksi \textit{(collections)} yang saling berelasi untuk mendukung integritas data.
+    \item Membangun fitur integrasi sistem antara \textit{Webhook} WhatsApp dan Google Drive API menggunakan protokol OAuth 2.0 untuk keamanan akses data \parencite{Fatman2020}.
+    \item Menerapkan pengujian perangkat lunak melalui \textit{Unit Testing} dengan parameter \textit{Code Coverage} untuk memastikan kehandalan fungsi sistem.
 \end{enumerate}
 
-\section{Lingkup Dokumentasi}
-Ruang lingkup dokumentasi pada penelitian ini mencakup seluruh tahapan perancangan, implementasi, hingga evaluasi Sistem Informasi Peminjaman Sarana dan Prasarana berbasis web yang diterapkan di lingkungan kampus Universitas Logistik dan Bisnis Internasional (ULBI). Pengembangan sistem dilakukan dengan menerapkan metode \textit{Scrum} guna memastikan proses pengembangan yang adaptif dan kolaboratif.
-
-Secara spesifik, batasan dan ruang lingkup dokumentasi dalam penelitian ini meliputi:
+\section{Batasan Masalah}
+Agar pembahasan penelitian ini lebih terarah, penulis menetapkan batasan masalah sebagai berikut:
 \begin{enumerate}
-    \item Analisis dan perancangan sistem, yang mencakup analisis kebutuhan fungsional dan non-fungsional untuk mendukung konsep \textit{CRUD} terintegrasi, pemrosesan data secara \textit{real-time}, serta penerapan prinsip \textit{green computing} dalam efisiensi penggunaan sumber daya sistem.
-    \item Implementasi fungsionalitas utama sistem, meliputi pengelolaan data sarana dan prasarana, mekanisme pengajuan dan persetujuan peminjaman, sistem penjadwalan, serta pencatatan status peminjaman secara digital.
-    \item Penerapan metodologi pengembangan \textit{Scrum}, yang mencakup penyusunan \textit{product planning}, \textit{product backlog}, \textit{sprint planning}, \textit{sprint execution}, \textit{sprint review}, dan \textit{sprint retrospective}.
-    \item Perancangan arsitektur data dan antarmuka pengguna, yang meliputi perancangan struktur basis data relasional menggunakan teknik normalisasi untuk menjaga integritas data serta implementasi antarmuka pengguna (\textit{user interface}) dengan memperhatikan aspek \textit{usability}.
-    \item Evaluasi dan pengujian kualitas sistem, yang dilakukan melalui penerapan metode \textit{Black Box Testing} untuk memverifikasi kesesuaian fungsionalitas sistem serta pengukuran \textit{code coverage} menggunakan fitur \texttt{go test -cover} sebagai indikator kualitas dan tingkat keterujian kode program.
+    \item Fokus pengembangan adalah pada sisi \textit{Backend} (API) dan manajemen basis data, bukan pada pengembangan aplikasi \textit{mobile} antarmuka WhatsApp itu sendiri.
+    \item Interaksi dengan WhatsApp menggunakan layanan perantara \textit{(Gateway)} pihak ketiga untuk menerima dan mengirim pesan.
+    \item Fitur \textit{backup} yang diimplementasikan terbatas pada konversi data teks menjadi file dokumen (.txt) yang diunggah ke Google Drive.
+    \item Sistem manajemen pengguna \textit{(Dashboard)} berbasis web sederhana yang berfungsi untuk manajemen data catatan dan pengingat.
+\end{enumerate}
+
+\section{Metodologi Pengerjaan}
+Metodologi yang digunakan dalam pengembangan sistem ini adalah \textit{Agile Development}. Pendekatan ini dipilih karena karakteristik proyek yang membutuhkan fleksibilitas tinggi terhadap perubahan kebutuhan fitur selama proses pengembangan. Berbeda dengan model konvensional yang kaku, \textit{Agile} memungkinkan pengembangan dilakukan secara iteratif dan bertahap \parencite{AlZewairi2017}.
+
+Tahapan pengembangan dalam metodologi \textit{Agile} yang diterapkan meliputi:
+\begin{enumerate}
+    \item \textbf{Perencanaan (Planning):} Menentukan fitur prioritas \textit{(backlog)} seperti autentikasi dan CRUD dasar.
+    \item \textbf{Perancangan (Design):} Merancang skema basis data MongoDB dan arsitektur API.
+    \item \textbf{Pengembangan (Development):} Mengimplementasikan kode program menggunakan bahasa Go secara bertahap per modul.
+    \item \textbf{Pengujian (Testing):} Melakukan \textit{Unit Testing} segera setelah satu modul fitur selesai dikerjakan \parencite{Praniffa2023}.
+    \item \textbf{Umpan Balik (Feedback):} Mengevaluasi fungsi yang telah berjalan untuk penyempurnaan di iterasi berikutnya (misalnya: penambahan fitur \textit{backup} Google Drive setelah fitur \textit{chat} dasar stabil).
+\end{enumerate}
+
+\section{Sistematika Penulisan}
+Laporan ini disusun dengan sistematika sebagai berikut:
+\begin{enumerate}
+    \item \textbf{BAB I PENDAHULUAN:} Menguraikan latar belakang, identifikasi masalah, tujuan, batasan masalah, metodologi pengerjaan, dan sistematika penulisan.
+    \item \textbf{BAB II TINJAUAN PUSTAKA:} Memaparkan teori pendukung seperti \textit{Web Service}, Golang, MongoDB, integrasi API, serta hasil \textit{Systematic Literature Review} (SLR).
+    \item \textbf{BAB III ANALISIS DAN PERANCANGAN:} Menjelaskan analisis sistem, perancangan basis data, arsitektur sistem, dan perancangan antarmuka.
+    \item \textbf{BAB IV IMPLEMENTASI DAN PENGUJIAN:} Menampilkan hasil implementasi kode program, konfigurasi server, serta hasil pengujian \textit{Unit Testing} dan integrasi.
+    \item \textbf{BAB V PENUTUP:} Berisi kesimpulan dari hasil pengerjaan proyek dan saran untuk pengembangan selanjutnya.
 \end{enumerate}

@@ -6,12 +6,12 @@
 \exhyphenpenalty=10000
 \sloppy
 \noindent
-Pengelolaan sarana dan prasarana kampus secara manual menimbulkan permasalahan seperti kesulitan pencatatan data dan bentrok jadwal peminjaman. Penelitian ini bertujuan merancang Sistem Informasi Peminjaman Sarana dan Prasarana Kampus berbasis web menggunakan \textit{CRUD} RDBMS. Sistem dikembangkan dengan metode \textit{Scrum}, dibangun menggunakan Go untuk \textit{backend} dan PostgreSQL sebagai basis data. Fitur utama meliputi pengajuan peminjaman, verifikasi oleh Sarpras, validasi kehadiran oleh Security, serta kalender ketersediaan ruangan. Pengujian \textit{Black Box Testing} menunjukkan seluruh fungsi berjalan sesuai spesifikasi dengan \textit{code coverage} modul inti di atas 75\%. Sistem yang dikembangkan mampu mengintegrasikan proses peminjaman secara efektif dan terdokumentasi dengan baik.
+Aplikasi pesan instan WhatsApp saat ini mendominasi komunikasi digital, namun potensi pemanfaatannya sebagai antarmuka sistem otomasi dan asisten pribadi belum tergarap secara optimal. Pengguna sering mengalami kesulitan dalam manajemen informasi karena data jadwal, catatan penting, dan penyimpanan berkas masih tersebar di berbagai platform yang tidak terintegrasi \textit{(silo)}, mengakibatkan inefisiensi dan risiko kehilangan data. Berdasarkan studi literatur sistematis \textit{(Systematic Literature Review)} yang dilakukan, teknologi berbasis \textit{Go Language} (Golang) dan NoSQL terbukti memberikan performa tinggi untuk sistem \textit{backend}. Penelitian ini bertujuan merancang bangun layanan \textit{Web Service} Asisten Pribadi bernama "Kawai Assistant" yang mengintegrasikan antarmuka WhatsApp dengan sistem manajemen basis data yang handal. Pengembangan sistem dilakukan menggunakan metodologi \textit{Agile} dengan bahasa pemrograman Golang yang dipilih karena efisiensi memori dan dukungan konkurensi yang tinggi. Arsitektur sistem menerapkan \textit{RESTful API}, keamanan berbasis \textit{JSON Web Token} (JWT), dan basis data NoSQL MongoDB untuk menangani struktur data yang dinamis. Selain itu, sistem mengintegrasikan \textit{Google Drive API} menggunakan protokol OAuth 2.0 untuk fitur pencadangan \textit{(backup)} otomatis. Berdasarkan hasil pengujian fungsional dan \textit{Unit Testing}, Kawai Assistant terbukti mampu menangani operasi pengelolaan catatan \textit{(CRUD)}, penjadwalan pengingat \textit{real-time}, dan sinkronisasi berkas ke penyimpanan awan secara akurat. Sistem ini menawarkan solusi manajemen produktivitas terpusat tanpa mengharuskan pengguna meninggalkan aplikasi pesan yang familiar.
 
 \vspace{0.5cm}
 \noindent
 \begin{tabular}{@{}ll}
-\textbf{Kata Kunci:} & Sistem Informasi, Peminjaman Sarana Prasarana, CRUD, RDBMS, \\
-                     & Scrum
+\textbf{Kata Kunci:} & Web Service, Chatbot, Asisten Pribadi, Golang, MongoDB, \\
+                     & Google Drive API, RESTful API
 \end{tabular}
 \end{singlespace}

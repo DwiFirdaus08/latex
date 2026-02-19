@@ -120,7 +120,7 @@ func SaveTokenFromCode(authCode string) error {
 \subsection{Fitur Simpan Catatan (catat)}
 Berdasarkan Gambar \ref{fig:fitur_simpan}, terlihat interaksi antara pengguna dan sistem saat melakukan input data. Pengguna mengirimkan perintah dengan format ``catat [isi pesan]''. Sistem \textit{backend} kemudian memproses pesan tersebut menggunakan \textit{Regular Expression} untuk memisahkan kata kunci perintah dan konten catatan. Setelah data berhasil disimpan ke koleksi \texttt{notes} di MongoDB, bot secara otomatis mengirimkan pesan balasan \textit{(feedback)} yang menyertakan ID unik catatan sebagai konfirmasi bahwa data telah aman tersimpan.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
   
     \includegraphics[width=0.4\textwidth]{gambar/media/image_simpan.jpg}
@@ -131,10 +131,10 @@ Berdasarkan Gambar \ref{fig:fitur_simpan}, terlihat interaksi antara pengguna da
 \subsection{Fitur Melihat Catatan (list)}
 Gambar \ref{fig:fitur_list} mendemonstrasikan fungsi pengambilan data \textit{(data retrieval)}. Saat pengguna mengirimkan perintah pencarian (misalnya: ``list''), sistem melakukan kueri pencarian teks \textit{(text search)} pada basis data. Hasil kueri tersebut kemudian diformat ulang oleh sistem menjadi daftar pesan yang mudah dibaca \textit{(human-readable)} dan dikirimkan kembali ke WhatsApp pengguna. Hal ini menunjukkan bahwa sistem mampu menyajikan informasi yang tersimpan dengan cepat dan akurat.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
 
-    \includegraphics[width=0.4\textwidth]{gambar/media/image_list.jpg}
+    \includegraphics[width=0.3\textwidth]{gambar/media/image_list.jpg}
     \caption{Hasil Data Catatan pada Antarmuka Chatbot}
     \label{fig:fitur_list}
 \end{figure}
@@ -142,20 +142,18 @@ Gambar \ref{fig:fitur_list} mendemonstrasikan fungsi pengambilan data \textit{(d
 \subsection{Fitur Backup \& Hasil di Google Drive}
 Fitur integrasi layanan pihak ketiga diperlihatkan pada Gambar \ref{fig:fitur_backup_wa} dan Gambar \ref{fig:fitur_backup_gdrive}. Pada Gambar \ref{fig:fitur_backup_wa}, pengguna memicu proses pencadangan dengan perintah ``backup''. Sistem merespons dengan tautan \textit{(link)} menuju berkas yang telah diunggah. 
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
-    % Ganti 'image_backup_wa.png' dengan nama file screenshot WA saat ketik backup
-    \includegraphics[width=0.4\textwidth]{gambar/media/fitur_backup.jpg}
+    \includegraphics[width=0.3\textwidth]{gambar/media/fitur_backup.jpg}
     \caption{Integrasi Pencadangan Otomatis ke Google Drive via WhatsApp}
     \label{fig:fitur_backup_wa}
 \end{figure}
 
 Selanjutnya, pada Gambar \ref{fig:fitur_backup_gdrive} terlihat bukti bahwa berkas cadangan (dengan format \texttt{.txt}) telah berhasil masuk ke dalam folder Google Drive pengguna. Proses ini membuktikan keberhasilan implementasi protokol OAuth 2.0 dan Google Drive API dalam menangani otentikasi dan transfer data antar \textit{platform}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
-    % Ganti 'image_backup_gdrive.png' dengan nama file screenshot hasil di Google Drive
-    \includegraphics[width=0.8\textwidth]{gambar/media/drive.jpg}
+    \includegraphics[width=0.2\textwidth]{gambar/media/drive.jpg}
     \caption{Bukti Berkas Cadangan Tersimpan di Google Drive}
     \label{fig:fitur_backup_gdrive}
 \end{figure}
@@ -164,7 +162,7 @@ Selanjutnya, pada Gambar \ref{fig:fitur_backup_gdrive} terlihat bukti bahwa berk
 \section{Implementasi Hosting dan Deployment}
 Tahap \textit{deployment} dilakukan untuk membuat sistem dapat diakses secara publik melalui internet. Aplikasi \textit{backend} diunggah \textit{(deployed)} menggunakan layanan \textit{cloud platform} Vercel dengan arsitektur \textit{Serverless Functions}. Gambar \ref{fig:deploy_vercel} menampilkan halaman \textit{project overview} di \textit{website} Vercel. Pendekatan \textit{serverless} dipilih karena efisiensi biaya dan kemampuan skalabilitas otomatis saat trafik meningkat.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{gambar/media/vercel.png}
     \caption{Status Deployment Backend pada Dashboard Vercel}
@@ -180,7 +178,7 @@ Pada penelitian ini, dilakukan uji skenario untuk fungsi pembuatan token JWT (\t
 
 Berdasarkan hasil eksekusi perintah \texttt{go test}, diperoleh hasil cakupan kode (\textit{code coverage}) pada modul-modul kritis aplikasi. Rincian hasil pengujian \textit{Code Coverage} tersebut dapat dilihat pada Tabel \ref{tab:code_coverage}.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Hasil Pengujian \textit{Code Coverage}}
     \label{tab:code_coverage}
@@ -199,7 +197,7 @@ Berdasarkan hasil eksekusi perintah \texttt{go test}, diperoleh hasil cakupan ko
 
 Hasil \textit{output} terminal dari pengujian unit beserta rincian \textit{coverage}-nya ditunjukkan secara visual pada Gambar \ref{fig:unit_testing}. Tingginya persentase pada paket konfigurasi dan rute menunjukkan bahwa pondasi sistem dan alur API telah dibangun dengan stabil serta dapat diandalkan.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{gambar/media/terminal.png}
     \caption{Hasil Eksekusi \textit{Unit Testing} dan \textit{Code Coverage} pada Terminal}
@@ -212,7 +210,7 @@ Pengujian fungsional dilakukan menggunakan alat bantu \textit{Postman} untuk men
 \subsubsection{Pengujian Login dan \textit{Magic Link}}
 Pengujian skenario \textit{login} dimulai dengan memverifikasi data pengguna yang terdaftar. Jika \textit{login} berhasil, API akan merespons dengan status \texttt{200 OK} dan menyertakan URL \textit{Magic Link} yang mengandung token JWT untuk otorisasi sesi, seperti yang terlihat pada Gambar \ref{fig:postman_login}.
 
-\begin{figure}[h]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{gambar/media/image_berhasil_login.png}
     \caption{Tampilan Uji Coba Generate \textit{Magic Link} via Postman}
@@ -222,7 +220,7 @@ Pengujian skenario \textit{login} dimulai dengan memverifikasi data pengguna yan
 \subsubsection{Pengujian Akses Data Catatan (Metode GET)}
 Skenario berikutnya adalah meminta data catatan ke \textit{endpoint dashboard} dengan menyertakan Token JWT yang valid di bagian \textit{Header}. Sistem memverifikasi token dan merespons dengan status \texttt{200 OK}, menampilkan \textit{array} data catatan dalam format JSON Gambar \ref{fig:postman_get}.
 
-\begin{figure}[h]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{gambar/media/image_notes.png}
     \caption{Tampilan Uji Coba Akses Data Catatan Pengguna}
@@ -232,7 +230,7 @@ Skenario berikutnya adalah meminta data catatan ke \textit{endpoint dashboard} d
 \subsubsection{Pengujian Keamanan / Akses Ditolak (Metode GET tanpa Token)}
 Untuk menguji kehandalan sistem keamanan JWT, dilakukan permintaan (\textit{request}) ke \textit{endpoint} privat secara sengaja tanpa menyertakan Token \textit{Authorization}. Sesuai dengan perancangan keamanan, sistem menolak permintaan tersebut dengan melempar kode status \texttt{401 Unauthorized} Gambar \ref{fig:postman_unauth}.
 
-\begin{figure}[h]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{gambar/media/image_unauthorized.png}
     \caption{Tampilan Penolakan Akses (\textit{Unauthorized})}
@@ -244,7 +242,7 @@ Tahap akhir adalah menguji fungsionalitas utama dari perspektif pengguna akhir (
 
 Saat pengguna mengirimkan perintah \texttt{"dashboard"}, \textit{Webhook} sistem berhasil menangkap pesan, memproses pembuatan \textit{Magic Link}, dan \textit{Gateway} berhasil mengirimkan balasan tautan tersebut kembali ke aplikasi WhatsApp pengguna dengan akurat Gambar \ref{fig:wa_integration}.
 
-\begin{figure}[h]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.4\textwidth]{gambar/media/token_wa.jpg}
     \caption{Tampilan Interaksi Pengguna dengan Bot WhatsApp}

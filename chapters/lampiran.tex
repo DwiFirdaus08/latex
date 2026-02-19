@@ -10,61 +10,39 @@
 \renewcommand{\cftfigpresnum}{Gambar }
 \setlength{\cftfignumwidth}{4.5em}
 
-\section*{Lampiran A: Hasil Pengujian \textit{Code Coverage Backend}}
+\section*{Lampiran A: Laporan \textit{Code Coverage Backend} (HTML)}
 
-Lampiran ini menyajikan hasil pengujian \textit{code coverage} \textit{backend} menggunakan \textit{testing framework} Go. Hasil ditampilkan dalam bentuk laporan HTML yang menunjukkan persentase \textit{coverage} dan detail kode yang telah diuji (\textit{covered}) maupun belum diuji (\textit{not covered}).
+Lampiran ini menyajikan bukti visual dari hasil pengujian \textit{code coverage} pada sistem \textit{backend} Kawai Assistant menggunakan \textit{framework} pengujian bawaan bahasa Go (\texttt{testing}). Laporan yang dihasilkan dalam format HTML ini membedakan secara visual antara baris kode yang telah dieksekusi saat pengujian (warna hijau) dan baris kode yang terlewat (warna merah).
 
-\subsection*{A.1 Ringkasan \textit{Code Coverage}}
+\subsection*{A.1 Ringkasan Total \textit{Code Coverage}}
 
-Ringkasan hasil pengujian menunjukkan total \textit{code coverage} sebesar 31,9\%. Modul inti (\textit{auth\_service}, \textit{code\_generator}, \textit{kehadiran\_service}, \textit{peminjaman\_service}) telah mencapai tingkat keterujian tinggi.
+Gambar berikut menunjukkan halaman utama laporan HTML yang menampilkan rekapitulasi persentase keterujian dari berbagai paket (modul) di dalam sistem, seperti paket konfigurasi, rute, dan fungsi pembantu \textit{(helper)}.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\textwidth]{gambar/media/image25.png}
-    \caption{Ringkasan \textit{Code Coverage Backend}}
+    \includegraphics[width=0.9\textwidth]{gambar/media/coverage_summary.png}
+    \caption{Tampilan Ringkasan \textit{Code Coverage Backend} Berbasis HTML}
     \label{fig:coverage_summary}
 \end{figure}
 
-\subsection*{A.2 Detail \textit{Coverage}: \textit{Auth Service}}
+\subsection*{A.2 Detail \textit{Coverage}: Modul Konfigurasi (\texttt{config})}
 
-Detail \textit{coverage} \textit{Auth Service} menunjukkan sebagian besar kode telah tercakup pengujian (hijau), termasuk fungsi kritis seperti \textit{login} dan \textit{register}.
+Detail keterujian pada paket \texttt{config} menunjukkan indikator hijau secara keseluruhan. Hal ini membuktikan bahwa logika pembacaan \textit{Environment Variable} dan pengaturan \textit{Header CORS} telah divalidasi dengan sempurna tanpa ada skenario yang terlewat.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\textwidth]{gambar/media/auth service.png}
-    \caption{Detail \textit{Coverage} \textit{Auth Service}}
-    \label{fig:coverage_auth}
+    \includegraphics[width=0.9\textwidth]{gambar/media/coverage_config.png}
+    \caption{Detail \textit{Coverage} pada Modul \texttt{config}}
+    \label{fig:coverage_config}
 \end{figure}
 
-\subsection*{A.3 Detail \textit{Coverage}: \textit{Kehadiran Service}}
+\subsection*{A.3 Detail \textit{Coverage}: Modul Rute \& Autentikasi (\texttt{route})}
 
-Detail \textit{coverage} \textit{Kehadiran Service} menunjukkan tingkat \textit{coverage} tinggi (88,2\%), dengan fungsi utama \texttt{CreateKehadiran} telah diuji menyeluruh.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\textwidth]{gambar/media/kehadiran service.png}
-    \caption{Detail \textit{Coverage} \textit{Kehadiran Service}}
-    \label{fig:coverage_kehadiran}
-\end{figure}
-
-\subsection*{A.4 Detail \textit{Coverage}: \textit{Peminjaman Service}}
-
-Detail \textit{coverage} \textit{Peminjaman Service} menunjukkan tingkat \textit{coverage} baik untuk fungsi inti (pengajuan, verifikasi, pembatalan peminjaman).
+Gambar di bawah ini memperlihatkan detail kode pada modul \texttt{route}, yang bertanggung jawab atas penanganan akses \textit{endpoint} API dan proses *generate* Magic Link JWT. Bagian kode yang krusial telah ter-blok warna hijau, menandakan pengujian fungsional dasar telah berhasil mengeksekusi logika bisnis tersebut.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\textwidth]{gambar/media/peminjaman service.png}
-    \caption{Detail \textit{Coverage} \textit{Peminjaman Service}}
-    \label{fig:coverage_peminjaman}
-\end{figure}
-
-\section*{Lampiran B: Dokumentasi Wawancara}
-
-Dokumentasi wawancara dengan staf Sarana dan Prasarana sebagai bagian proses pengumpulan data dan analisis kebutuhan sistem.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.5\textwidth]{gambar/media/coblong.jpeg}
-    \caption{Dokumentasi Wawancara dengan Staf Sarana dan Prasarana}
-    \label{fig:dokumentasi_wawancara}
+    \includegraphics[width=0.9\textwidth]{gambar/media/coverage_route.png}
+    \caption{Detail \textit{Coverage} pada Modul \texttt{route}}
+    \label{fig:coverage_route}
 \end{figure}
